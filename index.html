@@ -1,0 +1,303 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#FF5F00">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<title>Checklist do Motoboy</title>
+<style>
+:root{--bg:#E9E8E4;--card:#FFF;--ink:#22252A;--muted:#5E646C;--line:#CFCDC6;--alert:#FF5F00;--alert-ink:#1A1208;--ok:#1E8E4E;--ok-ink:#FFF;--bad:#C62828;--bad-ink:#FFF;--warn:#FFC400;--warn-ink:#1A1208;--box:#FFF;--fc:"Roboto Condensed","sans-serif-condensed","Arial Narrow",Arial,sans-serif;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px)}
+@media (prefers-color-scheme:dark){:root{color-scheme:dark;--bg:#16181B;--card:#22262B;--ink:#F1F0EC;--muted:#A5ABB3;--line:#3A3F46;--alert:#FF7A26;--ok:#2FB66A;--ok-ink:#06210F;--bad:#FF5A4D;--bad-ink:#1F0705;--box:#16181B}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:500 17px/1.4 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+main{max-width:560px;margin:0 auto;padding:16px 16px 110px}
+.date{margin:4px 0 12px;color:var(--muted);font-size:15px}.date::first-letter{text-transform:uppercase}
+.banner{background:var(--alert);color:var(--alert-ink);border-radius:8px;padding:16px 18px}
+.banner.ready{background:var(--ok);color:var(--ok-ink)}.banner.bad{background:var(--bad);color:var(--bad-ink)}.banner.warn{background:var(--warn);color:var(--warn-ink)}
+.banner h1{margin:0;font:700 34px/1.05 var(--fc)}
+.banner p{margin:4px 0 10px;font-size:15px;opacity:.9}
+.bar{display:flex;gap:3px}.bar i{flex:1;height:8px;background:currentColor;opacity:.25;border-radius:2px}.bar i.on{opacity:1}
+.oil{display:block;width:100%;margin-top:12px;min-height:56px;border:0;border-radius:10px;font:700 18px system-ui;text-align:left;padding:0 16px;cursor:pointer}
+.oil.warn{background:var(--warn);color:var(--warn-ink)}.oil.bad{background:var(--bad);color:var(--bad-ink)}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:16px}
+.tile{aspect-ratio:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;background:var(--card);color:var(--ink);border:2px solid var(--line);border-radius:14px;cursor:pointer;font:inherit;padding:8px;text-align:center}
+.tile:active{transform:scale(.97)}
+.tile .ic{font-size:44px;line-height:1}.tile .tn{font:700 24px/1.05 var(--fc)}.tile .tc{font-size:14px;color:var(--muted)}
+.tile.full{background:var(--ok);border-color:var(--ok);color:var(--ok-ink)}
+.tile.warn{background:var(--warn);border-color:var(--warn);color:var(--warn-ink)}
+.tile.bad{background:var(--bad);border-color:var(--bad);color:var(--bad-ink)}
+.tile.full .tc,.tile.warn .tc,.tile.bad .tc{color:inherit}
+h2{margin:6px 0 10px;font:700 26px/1.1 var(--fc);display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+h2 span{font:600 15px system-ui;color:var(--muted)}h2 span.ok{color:var(--ok)}.sub{margin:20px 0 8px}
+.back{background:none;border:0;color:var(--ink);font:600 17px system-ui;min-height:48px;padding:0 4px;margin-left:-4px;cursor:pointer}
+.item,.box{background:var(--card);border:2px solid var(--line);border-radius:10px;margin-bottom:8px;padding:12px 14px}
+.item.ok,.box.done{border-color:var(--ok)}.item.bad{border-color:var(--bad)}.item.ok .t{color:var(--muted)}
+.t{font-size:19px;font-weight:600;line-height:1.2}.d{font-size:14px;color:var(--muted);font-weight:400}
+.crit{font:600 12px system-ui;border:1.5px solid var(--muted);color:var(--muted);border-radius:999px;padding:1px 8px;margin-left:8px;vertical-align:middle}
+.btns{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}
+.b{min-height:48px;border:2px solid var(--line);border-radius:8px;background:var(--box);color:var(--ink);font:700 17px system-ui;cursor:pointer}
+.b.ok.on{background:var(--ok);border-color:var(--ok);color:var(--ok-ink)}.b.bad.on{background:var(--bad);border-color:var(--bad);color:var(--bad-ink)}
+.ed{display:flex;align-items:center;gap:10px}.ed .t{flex:1}.ed .b{flex:none;padding:0 14px;min-height:44px}
+.rain{display:flex;align-items:center;gap:14px;min-height:68px;border-style:dashed;cursor:pointer}
+.rain input{width:30px;height:30px;margin:0;accent-color:var(--alert)}.rain .sw{margin-left:auto;font:700 15px system-ui;padding:6px 12px;border-radius:999px;background:var(--line)}
+.rain.on .sw{background:var(--alert);color:var(--alert-ink)}
+.box>label,.field label{display:block;font-size:15px;font-weight:600;margin-bottom:6px;color:var(--muted)}.box>label.t{font-size:19px;color:var(--ink)}
+.inp{width:100%;font:500 17px system-ui;padding:12px;border:2px solid var(--line);border-radius:8px;background:var(--box);color:var(--ink)}
+.item .inp{margin-top:8px}textarea.inp{min-height:84px;resize:vertical}
+.fields{display:grid;grid-template-columns:1fr 1fr;gap:10px}.fields .wide{grid-column:1/-1}
+.em{display:flex;align-items:center;gap:14px;background:var(--card);border:2px solid var(--line);border-radius:10px;padding:10px 14px;margin-bottom:8px;color:var(--ink);text-decoration:none;min-height:68px}
+.em .num{flex:none;width:72px;text-align:center;font:700 38px/1 var(--fc);background:var(--alert);color:var(--alert-ink);border-radius:8px;padding:8px 0}
+.em .nm{font-size:19px;font-weight:600;line-height:1.2}
+.call{display:inline-block;margin-top:8px;font-weight:700;color:var(--ink);border:2px solid var(--ink);border-radius:8px;padding:8px 14px;text-decoration:none}
+ol.steps{margin:0;padding-left:22px}ol.steps li{margin:6px 0}.note{font-size:14px;color:var(--muted);margin:8px 0 0}
+.hr{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.chip{font:700 13px system-ui;padding:3px 10px;border-radius:999px;background:var(--line)}.chip.ok{background:var(--ok);color:var(--ok-ink)}.chip.warn{background:var(--warn);color:var(--warn-ink)}
+.hbtn{display:block;width:100%;text-align:left;font:inherit;color:inherit;cursor:pointer}.chev{color:var(--muted);font-size:24px;line-height:1;margin-left:8px;vertical-align:middle}
+.kv{display:flex;justify-content:space-between;gap:12px;padding:7px 0;border-bottom:1px solid var(--line)}.kv:last-child{border:0}.kv b{font-weight:600;text-align:right}.mk{font-weight:700;white-space:nowrap}.mk.ok{color:var(--ok)}.mk.bad{color:var(--bad)}
+.reset{margin-top:18px;width:100%;min-height:52px;font:700 18px var(--fc);background:transparent;color:var(--ink);border:2px solid var(--ink);border-radius:8px;cursor:pointer}
+nav{position:fixed;left:0;right:0;bottom:0;z-index:10;display:flex;background:var(--card);border-top:2px solid var(--line);padding-bottom:env(safe-area-inset-bottom,0px)}
+nav button{flex:1;min-height:64px;background:none;border:0;color:var(--muted);font:600 12px system-ui;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;cursor:pointer}
+nav button b{font-size:23px;line-height:1;font-weight:400}nav button.on{color:var(--ink);box-shadow:inset 0 4px 0 var(--alert)}
+button:focus-visible,.inp:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid var(--alert);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){.tile:active{transform:none}}
+</style>
+</head>
+<body>
+<main id="app"></main>
+<nav>
+<button data-tab="check" type="button"><b>✅</b>Checklist</button>
+<button data-tab="moto" type="button"><b>🏍️</b>Moto</button>
+<button data-tab="emerg" type="button"><b>🚨</b>Emergência</button>
+<button data-tab="hist" type="button"><b>📊</b>Histórico</button>
+</nav>
+<script>
+(function(){
+var G=[
+{t:"Manutenção",e:"🔧",items:[
+ {id:"oleo",t:"Checar o óleo",d:"Nível entre o mínimo e o máximo"},
+ {id:"cap1",c:1,t:"Checar o capacete",d:"Casco sem trincas, jugular e viseira"},
+ {id:"freio",c:1,t:"Checar os freios",d:"Manete e pedal firmes, pastilhas em dia"},
+ {id:"pneus",c:1,t:"Checar os pneus",d:"Calibragem certa e sulcos sem desgaste"},
+ {id:"corr",t:"Checar a corrente",d:"Lubrificada e com a folga correta"},
+ {id:"luz",t:"Testar as luzes",d:"Farol, lanterna, freio e setas"},
+ {id:"esp",t:"Ajustar os retrovisores"},
+ {id:"comb",t:"Conferir o combustível",d:"Suficiente para o turno"},
+ {id:"bz",t:"Testar a buzina"}]},
+{t:"Segurança",e:"🦺",items:[
+ {id:"cap2",c:1,t:"Está com o capacete?",d:"Jugular afivelada e viseira limpa"},
+ {id:"luva",t:"Luvas e jaqueta de proteção"},
+ {id:"ref",t:"Colete ou faixas refletivas"},
+ {id:"calc",t:"Calçado fechado e firme"},
+ {id:"rain",k:"rain"},
+ {id:"chuva",k:"r",t:"Equipamento de chuva adequado",d:"Capa, luvas e botas impermeáveis"}]},
+{t:"Documentos",e:"📄",items:[
+ {id:"cnh",c:1,t:"CNH válida e comigo",d:"Categoria A e dentro da validade"},
+ {id:"crlv",t:"Documento da moto (CRLV)",d:"Digital ou impresso"},
+ {id:"lic",t:"Licenciamento e IPVA em dia"},
+ {id:"seg",t:"Seguro ou assistência 24h ativo"}]},
+{t:"Equipamento",e:"🎒",items:[
+ {id:"bau",t:"Baú ou bag limpo e bem preso"},
+ {id:"sup",t:"Suporte do celular firme"},
+ {id:"cel",t:"Celular carregado"},
+ {id:"pb",t:"Carregador portátil na mochila"},
+ {id:"agua",t:"Garrafa de água"}]},
+{t:"Trabalho",e:"📦",items:[
+ {id:"app",t:"App de entregas aberto e online"},
+ {id:"ent",t:"Coletar entrega"},
+ {id:"end",k:"addr",t:"Definir endereço"},
+ {id:"maq",t:"Maquininha e troco conferidos"}]},
+{t:"Estou bem?",e:"🙂",items:[
+ {id:"des",t:"Descansei o suficiente"},
+ {id:"ali",t:"Me alimentei"},
+ {id:"alc",c:1,t:"Sem álcool nem remédio que dá sono"},
+ {id:"bem",c:1,t:"Me sinto bem para pilotar"}]}
+];
+var NUMS=[["190","Polícia Militar","Crime, roubo ou ameaça"],["192","SAMU","Ambulância e socorro médico"],["193","Bombeiros","Incêndio, resgate e salvamento"],["191","Polícia Rodoviária Federal","Acidentes em rodovias federais"],["199","Defesa Civil","Alagamentos e deslizamentos"],["197","Polícia Civil","Denúncias e informações (varia por estado)"],["188","CVV","Apoio emocional, 24 horas"]];
+var MOTO=[["marca","Marca","Ex.: Honda"],["modelo","Modelo","Ex.: CG 160 Titan"],["ano","Ano","Ex.: 2022"],["cor","Cor","Ex.: Vermelha"],["placa","Placa","Ex.: ABC1D23"],["cc","Cilindrada","Ex.: 160 cc"],["km","Quilometragem atual","Ex.: 35000"],["troca","Última troca de óleo (km)","Ex.: 33000"],["int","Trocar óleo a cada (km)","Ex.: 3000","wide"],["oleo","Óleo do motor","Ex.: 10W-30","wide"],["pneu","Pressão dos pneus (diant. / tras.)","Ex.: 29 / 32 psi","wide"],["seg","Seguro ou assistência 24h (telefone)","","wide","tel"]];
+var KEY="mm-check",PK="mm-perfil",HK="mm-hist",today=new Date().toLocaleDateString("sv-SE");
+var S={day:today,st:{},note:{},rain:false,addr:""},P={},H={},tab="check",open=-1,edit=false,hd=null;
+function ld(k){try{return JSON.parse(localStorage.getItem(k)||"null")}catch(e){return null}}
+function sv(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}
+var s0=ld(KEY);if(s0&&s0.day===today){S=s0;S.st=S.st||{};S.note=S.note||{}}
+P=ld(PK)||{};P.cu=P.cu||{};P.hd=P.hd||{};H=ld(HK)||{};
+function el(t,c,x){var e=document.createElement(t);if(c)e.className=c;if(x!==undefined)e.textContent=x;return e}
+function pl(n,a,b){return n+" "+(n===1?a:b)}
+function num(x){var n=parseInt(String(x||"").replace(/\D/g,""),10);return isNaN(n)?null:n}
+function oil(){var k=num(P.km),t=num(P.troca),i=num(P.int);return k===null||t===null||i===null?null:t+i-k}
+function items(gi){return G[gi].items.filter(function(i){return !P.hd[i.id]}).concat(P.cu[gi]||[])}
+function act(i){return i.k!=="r"||S.rain}
+function stt(i){return i.k==="addr"?(S.addr.trim()?"ok":""):(S.st[i.id]||"")}
+function cnt(gi){var r={t:0,d:0,b:0,cb:[],bn:[],bo:[]};items(gi).forEach(function(i){if(i.k==="rain"||!act(i))return;r.t++;var s=stt(i);if(s)r.d++;if(s==="bad"){r.b++;r.bn.push(i.t);r.bo.push(i.t+(S.note[i.id]?": "+S.note[i.id]:""));if(i.c)r.cb.push(i.t)}});return r}
+function sum(){var r={t:0,d:0,b:0,cb:[],bn:[],bo:[]};G.forEach(function(g,n){var c=cnt(n);r.t+=c.t;r.d+=c.d;r.b+=c.b;r.cb=r.cb.concat(c.cb);r.bn=r.bn.concat(c.bn);r.bo=r.bo.concat(c.bo)});return r}
+function minfo(){var mo=((P.marca||"")+" "+(P.modelo||"")).trim();return(mo||P.placa||P.km)?{mo:mo,pl:P.placa||"",km:P.km||"",an:P.ano||"",co:P.cor||"",cc:P.cc||"",ol:P.oleo||"",pn:P.pneu||"",tr:P.troca||"",it:P.int||""}:null}
+function snap(){var r=[];G.forEach(function(g,gi){items(gi).forEach(function(it){if(it.k==="rain"||!act(it))return;r.push([gi,it.t,stt(it),it.k==="addr"?S.addr:(S.note[it.id]||"")])})});return r}
+function save(){sv(KEY,S);var s=sum();if(s.d>0){H[today]={t:s.t,d:s.d,b:s.b,n:s.bn,o:s.bo,m:minfo(),i:snap()};var k=Object.keys(H).sort();while(k.length>30)delete H[k.shift()];sv(HK,H)}}
+function rr(fid){var y=window.scrollY;render();window.scrollTo(0,y);if(fid){var n=document.getElementById("n-"+fid);if(n)n.focus()}}
+function field(key,label,ph,cls,type,area){
+  var f=el("div","field "+(cls||"")),l=el("label",null,label),i=el(area?"textarea":"input","inp");
+  if(!area)i.type=type||"text";i.placeholder=ph||"";i.value=P[key]||"";i.autocomplete="off";i.id="f-"+key;l.htmlFor=i.id;
+  i.addEventListener("input",function(){P[key]=i.value;sv(PK,P)});f.appendChild(l);f.appendChild(i);return f}
+
+function home(app){
+  var s=sum(),left=s.t-s.d,cls="",h,p;
+  if(s.cb.length){cls=" bad";h="Não saia agora";p="Problema em: "+s.cb.join(", ")+". Resolva antes de rodar."}
+  else if(left>0){h=left===1?"Falta 1 item":"Faltam "+left+" itens";p="Toque em cada tópico e confira tudo antes de sair."}
+  else if(s.b){cls=" warn";h="Pode sair, com atenção";p=pl(s.b,"problema anotado","problemas anotados")+". Veja os detalhes em cada tópico."}
+  else{cls=" ready";h="Pronto para rodar";p="Tudo conferido. Boa entrega e bom trabalho!"}
+  app.appendChild(el("div","date",new Date().toLocaleDateString("pt-BR",{weekday:"long",day:"numeric",month:"long"})));
+  var b=el("section","banner"+cls);b.setAttribute("aria-live","polite");b.appendChild(el("h1",null,h));b.appendChild(el("p",null,p));
+  var bar=el("div","bar");for(var i=0;i<s.t;i++)bar.appendChild(el("i",i<s.d?"on":""));b.appendChild(bar);app.appendChild(b);
+  var o=oil();
+  if(o!==null&&o<=500){var oc=el("button","oil"+(o<=0?" bad":" warn"),o<=0?"🛢️ Troca de óleo atrasada em "+(-o)+" km":"🛢️ Troca de óleo em "+o+" km");oc.type="button";oc.onclick=function(){tab="moto";render()};app.appendChild(oc)}
+  var grid=el("div","grid");
+  G.forEach(function(g,n){var c=cnt(n),k=c.cb.length?" bad":(c.b?" warn":(c.d===c.t?" full":""));
+    var t=el("button","tile"+k);t.type="button";t.appendChild(el("span","ic",g.e));t.appendChild(el("span","tn",g.t));
+    t.appendChild(el("span","tc",c.d+" de "+c.t+(c.b?" · "+pl(c.b,"problema","problemas"):"")));
+    t.onclick=function(){open=n;edit=false;render()};grid.appendChild(t)});
+  app.appendChild(grid);
+  var r=el("button","reset","Recomeçar checklist");r.type="button";
+  r.onclick=function(){S={day:today,st:{},note:{},rain:false,addr:""};sv(KEY,S);delete H[today];sv(HK,H);render()};app.appendChild(r)}
+
+function group(app){
+  var gi=open,g=G[gi],back=el("button","back","← Voltar");back.type="button";back.onclick=function(){open=-1;edit=false;render()};app.appendChild(back);
+  var h=el("h2",null,g.e+" "+g.t),cs=el("span");h.appendChild(cs);app.appendChild(h);
+  var upd=function(){var c=cnt(gi);cs.textContent=edit?"Editando":c.d+" de "+c.t;cs.className=c.d===c.t&&!c.b&&!edit?"ok":""};
+  items(gi).forEach(function(it){
+    if(edit){
+      if(it.k)return;
+      var er=el("div","item ed");er.appendChild(el("div","t",it.t));
+      var rm=el("button","b bad on","Remover");rm.type="button";
+      rm.onclick=function(){if(it.id.charAt(0)==="u"&&P.cu[gi]){P.cu[gi]=P.cu[gi].filter(function(x){return x.id!==it.id})}else{P.hd[it.id]=1}sv(PK,P);rr()};
+      er.appendChild(rm);app.appendChild(er);return}
+    if(it.k==="addr"){
+      var bx=el("div","box"),lb=el("label","t",it.t),inp=el("input","inp");lb.htmlFor="addr";inp.id="addr";inp.placeholder="Rua, número e bairro da entrega";inp.value=S.addr;inp.autocomplete="off";
+      bx.classList.toggle("done",!!S.addr.trim());
+      inp.addEventListener("input",function(){S.addr=inp.value;save();bx.classList.toggle("done",!!S.addr.trim());upd()});
+      bx.appendChild(lb);bx.appendChild(inp);app.appendChild(bx);return}
+    if(it.k==="rain"){
+      var rw=el("label","box rain"+(S.rain?" on":"")),cb=el("input");cb.type="checkbox";cb.checked=S.rain;
+      cb.addEventListener("change",function(){S.rain=cb.checked;save();rr()});
+      rw.appendChild(cb);rw.appendChild(el("div","t","Hoje tem chuva?"));rw.appendChild(el("span","sw",S.rain?"Sim":"Não"));app.appendChild(rw);return}
+    if(!act(it))return;
+    var st=stt(it),row=el("div","item"+(st?" "+st:"")),tt=el("div","t",it.t);
+    if(it.c)tt.appendChild(el("span","crit","Essencial"));row.appendChild(tt);
+    if(it.d)row.appendChild(el("div","d",it.d));
+    var bt=el("div","btns"),ok=el("button","b ok"+(st==="ok"?" on":""),"✓ OK"),bad=el("button","b bad"+(st==="bad"?" on":""),"✕ Problema");
+    ok.type=bad.type="button";
+    ok.onclick=function(){S.st[it.id]=st==="ok"?"":"ok";save();rr()};
+    bad.onclick=function(){S.st[it.id]=st==="bad"?"":"bad";save();rr(st==="bad"?null:it.id)};
+    bt.appendChild(ok);bt.appendChild(bad);row.appendChild(bt);
+    if(st==="bad"){var ni=el("input","inp");ni.id="n-"+it.id;ni.placeholder="O que houve? (opcional)";ni.value=S.note[it.id]||"";ni.autocomplete="off";
+      ni.addEventListener("input",function(){S.note[it.id]=ni.value;save()});row.appendChild(ni)}
+    app.appendChild(row)});
+  if(edit){
+    var af=el("div","box"),ai=el("input","inp"),ab=el("button","b ok on","Adicionar item");
+    ai.placeholder="Novo item (ex.: Checar luz de placa)";ai.setAttribute("aria-label","Novo item");ab.type="button";ab.style.cssText="width:100%;margin-top:8px";
+    ab.onclick=function(){var v=ai.value.trim();if(!v)return;(P.cu[gi]=P.cu[gi]||[]).push({id:"u"+Date.now(),t:v});sv(PK,P);rr()};
+    af.appendChild(ai);af.appendChild(ab);app.appendChild(af);
+    var hid=g.items.filter(function(i){return P.hd[i.id]});
+    if(hid.length){var rs=el("button","b","Restaurar itens padrão");rs.type="button";rs.style.cssText="width:100%";rs.onclick=function(){hid.forEach(function(i){delete P.hd[i.id]});sv(PK,P);rr()};app.appendChild(rs)}}
+  var tg=el("button","reset",edit?"Concluir edição":"Editar itens");tg.type="button";tg.onclick=function(){edit=!edit;rr()};app.appendChild(tg);
+  upd()}
+
+function moto(app){
+  app.appendChild(el("h2",null,"🏍️ Minha moto"));
+  var f=el("div","fields");MOTO.forEach(function(m){f.appendChild(field(m[0],m[1],m[2],m[3],m[4]))});
+  f.appendChild(field("obs","Observações","Ex.: trocar pastilha na próxima revisão","wide",null,true));
+  var ol=el("p","note");
+  var ou=function(){var o=oil();ol.textContent=o===null?"Preencha a quilometragem, a última troca e o intervalo para ver quando trocar o óleo.":(o<=0?"Troca de óleo atrasada em "+(-o)+" km.":"Próxima troca de óleo em "+o+" km.")};
+  ou();f.addEventListener("input",ou);
+  app.appendChild(f);app.appendChild(ol);app.appendChild(el("p","note","Os dados ficam salvos só neste aparelho."))}
+
+function emerg(app){
+  app.appendChild(el("h2",null,"🚨 Telefones de emergência"));
+  NUMS.forEach(function(n){var a=el("a","em");a.href="tel:"+n[0];a.appendChild(el("div","num",n[0]));
+    var w=el("div");w.appendChild(el("div","nm",n[1]));w.appendChild(el("div","d",n[2]));a.appendChild(w);app.appendChild(a)});
+  app.appendChild(el("h2","sub","Em caso de acidente"));
+  var bx=el("div","box"),ol=el("ol","steps");
+  ["Pare em local seguro e ligue o pisca-alerta.","Ligue 192 (SAMU) ou 193 (Bombeiros) e diga onde você está.","Não retire o capacete da vítima, a menos que ela não consiga respirar.","Não mova a vítima sem necessidade e fique com ela até a ajuda chegar."].forEach(function(s){ol.appendChild(el("li",null,s))});
+  bx.appendChild(ol);app.appendChild(bx);
+  app.appendChild(el("h2","sub","Meus dados"));
+  var f=el("div","fields");
+  f.appendChild(field("sangue","Tipo sanguíneo","Ex.: O+"));
+  f.appendChild(field("alerg","Alergias ou condições","Ex.: alergia a dipirona"));
+  [["1","Contato de emergência 1"],["2","Contato de emergência 2"]].forEach(function(c){
+    f.appendChild(field("c"+c[0]+"n",c[1],"Nome","wide"));
+    var t=field("c"+c[0]+"t","Telefone","(11) 90000-0000","wide","tel"),a=el("a","call","Ligar"),i=t.querySelector("input");
+    var sync=function(){var d=i.value.replace(/[^\d+]/g,"");a.hidden=!d;a.href="tel:"+d};sync();i.addEventListener("input",sync);
+    t.appendChild(a);f.appendChild(t)});
+  app.appendChild(f);app.appendChild(el("p","note","Os dados ficam salvos só neste aparelho."))}
+
+function demo(){
+  var F={marca:"Honda",modelo:"CG 160 Titan",ano:"2022",cor:"Vermelha",placa:"ABC1D23",cc:"160 cc",km:"35700",troca:"33000",int:"3000",oleo:"10W-30",pneu:"29 / 32 psi"};
+  P.dx=P.dx||[];Object.keys(F).forEach(function(k){if(!P[k]){P[k]=F[k];P.dx.push(k)}});sv(PK,P);
+  var X=[[0,[]],[1,["Testar as luzes: lanterna queimada"]],[0,[]],[2,["Checar os freios: pastilha gasta","Checar os pneus: pneu traseiro careca"]],[0,[]],[0,[]],[-4,[]],[1,["Checar o óleo: nível baixo"]],[0,[]],[1,["Testar as luzes: seta com mau contato"]]];
+  var M=[{mo:"Honda CG 160 Titan",pl:"ABC1D23",an:"2022",co:"Vermelha",cc:"160 cc",k:35700,ol:"10W-30",pn:"29 / 32 psi",tr:"33000",it:"3000"},{mo:"Yamaha Factor 150",pl:"DEF4G56",an:"2021",co:"Preta",cc:"150 cc",k:48250,ol:"20W-50",pn:"28 / 30 psi",tr:"46500",it:"2500"},{mo:"Honda Biz 125",pl:"GHI7J89",an:"2023",co:"Azul",cc:"125 cc",k:18900,ol:"10W-30",pn:"25 / 29 psi",tr:"17500",it:"3000"}];
+  X.forEach(function(x,i){var k=new Date(Date.now()-(i+1)*864e5).toLocaleDateString("sv-SE");if(H[k]&&!H[k].x)return;
+    var q=M[[0,0,1,0,2,1,0,2,1,0][i]],o=x[0]===-4?[]:x[1],pend=x[0]===-4?4:0,base=snap(),n=base.length;
+    var li=base.map(function(a,j){var b=o.filter(function(z){return z.indexOf(a[1]+": ")===0})[0];
+      if(b)return[a[0],a[1],"bad",b.slice(a[1].length+2)];
+      if(j>=n-pend)return[a[0],a[1],"",""];
+      return[a[0],a[1],"ok",a[1]==="Definir endereço"?"Rua das Flores, 120, Centro":""]});
+    H[k]={t:n,d:n-pend,b:o.length,n:o.map(function(z){return z.split(": ")[0]}),o:o,i:li,x:2,m:{mo:q.mo,pl:q.pl,an:q.an,co:q.co,cc:q.cc,km:String(q.k-(i+1)*55),ol:q.ol,pn:q.pn,tr:q.tr,it:q.it}}});
+  sv(HK,H);render()}
+function hdet(app,k){
+  var d=H[k],f=d.d===d.t,bk=el("button","back","← Voltar");bk.type="button";bk.onclick=function(){hd=null;render()};app.appendChild(bk);
+  var h=el("h2",null,new Date(k+"T12:00:00").toLocaleDateString("pt-BR",{weekday:"long",day:"numeric",month:"long"}));
+  h.appendChild(el("span",f&&!d.b?"ok":"",!f?"Incompleto":(d.b?"Com problemas":"Sem problemas")));app.appendChild(h);
+  if(d.x)app.appendChild(el("p","note","Dia de exemplo"));
+  var sm=el("div","box");sm.appendChild(el("div","t",d.d+" de "+d.t+" itens conferidos"));
+  sm.appendChild(el("div","d",d.b?pl(d.b,"problema anotado","problemas anotados"):"Nenhum problema anotado"));app.appendChild(sm);
+  app.appendChild(el("h2","sub","🏍️ Moto neste dia"));
+  var mb=el("div","box"),m=d.m;
+  function kv(l,v){if(!v)return;var r=el("div","kv");r.appendChild(el("span",null,l));r.appendChild(el("b",null,v));mb.appendChild(r)}
+  if(m){kv("Moto",m.mo);kv("Placa",m.pl);kv("Ano",m.an);kv("Cor",m.co);kv("Cilindrada",m.cc);kv("Quilometragem",m.km?m.km+" km":"");kv("Óleo do motor",m.ol);kv("Pneus",m.pn);kv("Última troca de óleo",m.tr?m.tr+" km":"");kv("Troca a cada",m.it?m.it+" km":"")}
+  if(!mb.firstChild)mb.appendChild(el("div","d","Sem dados da moto neste dia."));
+  app.appendChild(mb);
+  var eb=el("button","b","Editar dados da moto");eb.type="button";eb.style.width="100%";eb.onclick=function(){hd=null;tab="moto";render()};app.appendChild(eb);
+  if(d.o&&d.o.length){app.appendChild(el("h2","sub","Problemas"));var pb=el("div","box");
+    d.o.forEach(function(z){var w=el("div"),q=z.indexOf(": ");w.style.marginBottom="8px";w.appendChild(el("div","t","✕ "+(q>-1?z.slice(0,q):z)));w.appendChild(el("div","d",q>-1?z.slice(q+2):"Sem observação"));pb.appendChild(w)});app.appendChild(pb)}
+  if(d.i&&d.i.length){G.forEach(function(g,gi){var li=d.i.filter(function(a){return a[0]===gi});if(!li.length)return;
+    app.appendChild(el("h2","sub",g.e+" "+g.t));var bx=el("div","box");
+    li.forEach(function(a){var r=el("div","kv");r.appendChild(el("span",null,a[1]));r.appendChild(el("span","mk "+a[2],a[2]==="ok"?"✓ OK":(a[2]==="bad"?"✕ Problema":"Pendente")));bx.appendChild(r);if(a[3])bx.appendChild(el("div","d",a[3]))});
+    app.appendChild(bx)})}}
+function hist(app){
+  if(hd&&H[hd])return hdet(app,hd);hd=null;
+  app.appendChild(el("h2",null,"📊 Histórico"));
+  var mi=minfo();if(mi){var mb=el("div","box");mb.appendChild(el("div","t","🏍️ "+(mi.mo||"Minha moto")));mb.appendChild(el("div","d",[mi.pl,mi.km?mi.km+" km":""].filter(Boolean).join(" · ")));app.appendChild(mb)}
+  var ks=Object.keys(H).sort().reverse();
+  if(!ks.length){app.appendChild(el("p","note","Nenhum checklist registrado ainda. Marque os itens na aba Checklist e o dia aparece aqui."));
+    var db=el("button","reset","Carregar dados de exemplo");db.type="button";db.onclick=demo;app.appendChild(db);return}
+  var seven=ks.slice(0,7),fin=0,prob=0;
+  seven.forEach(function(k){var d=H[k];if(d.d===d.t){fin++;if(d.b)prob++}});
+  var bx=el("div","box");bx.appendChild(el("div","t",fin+" de "+seven.length+(seven.length===1?" dia":" dias")+" com checklist concluído"));
+  bx.appendChild(el("div","d",prob?prob+" com problemas anotados":"Nenhum problema anotado"));app.appendChild(bx);
+  var m={};ks.forEach(function(k){(H[k].n||[]).forEach(function(n){m[n]=(m[n]||0)+1})});
+  var top=Object.keys(m).sort(function(a,b){return m[b]-m[a]}).slice(0,3);
+  if(top.length){app.appendChild(el("h2","sub","Itens com mais problemas"));var b2=el("div","box");top.forEach(function(n){b2.appendChild(el("div","t",n+" ("+m[n]+"x)"))});app.appendChild(b2)}
+  app.appendChild(el("h2","sub","Últimos dias"));
+  ks.slice(0,14).forEach(function(k){var d=H[k],f=d.d===d.t,r=el("button","box hbtn"),hr=el("div","hr");
+    hr.appendChild(el("div","t",new Date(k+"T12:00:00").toLocaleDateString("pt-BR",{weekday:"short",day:"2-digit",month:"2-digit"})));
+    var rg=el("span");rg.appendChild(el("span","chip "+(!f?"":(d.b?"warn":"ok")),!f?"Incompleto":(d.b?"Com problemas":"Sem problemas")));rg.appendChild(el("span","chev","›"));hr.appendChild(rg);r.type="button";r.onclick=function(){hd=k;render()};
+    r.appendChild(hr);if(d.m)r.appendChild(el("div","d","🏍️ "+[d.m.mo,d.m.pl,d.m.km?d.m.km+" km":""].filter(Boolean).join(" · ")));(d.o||d.n||[]).forEach(function(z){r.appendChild(el("div","d","• "+z))});if(d.x)r.appendChild(el("div","d","Dia de exemplo"));app.appendChild(r)});
+  app.appendChild(el("p","note","Os dados ficam salvos só neste aparelho."));
+  var hasX=ks.some(function(k){return H[k].x});
+  var xb=el("button","reset",hasX?"Remover dias de exemplo":"Carregar dados de exemplo");xb.type="button";
+  if(hasX){var rb=el("button","reset","Recarregar dados de exemplo");rb.type="button";rb.onclick=demo;app.appendChild(rb)}
+  xb.onclick=function(){if(hasX){Object.keys(H).forEach(function(k){if(H[k].x)delete H[k]});sv(HK,H);(P.dx||[]).forEach(function(k){delete P[k]});P.dx=[];sv(PK,P);render()}else demo()};app.appendChild(xb)}
+
+function render(){
+  var app=document.getElementById("app");app.textContent="";
+  if(tab==="check")(open<0?home:group)(app);else if(tab==="moto")moto(app);else if(tab==="emerg")emerg(app);else hist(app);
+  document.querySelectorAll("nav button").forEach(function(b){b.classList.toggle("on",b.dataset.tab===tab)});
+  if(open<0||tab!=="check")window.scrollTo(0,0)}
+document.querySelectorAll("nav button").forEach(function(b){b.addEventListener("click",function(){tab=b.dataset.tab;open=-1;edit=false;hd=null;render()})});
+if(Object.keys(H).some(function(k){return H[k].x===1}))demo();
+render();
+try{if("serviceWorker" in navigator&&location.protocol.indexOf("http")===0)navigator.serviceWorker.register("sw.js").catch(function(){})}catch(e){}
+})();
+</script>
+</body>
+</html>
